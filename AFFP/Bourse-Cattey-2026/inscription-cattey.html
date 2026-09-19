@@ -79,7 +79,8 @@ table.pieces { width:100%; border-collapse:collapse; font-size:14.5px; margin-to
         <div><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="family-name" required></div>
         <div><label for="prenoms">Prénoms</label><input id="prenoms" name="prenoms" autocomplete="given-name" required></div>
       </div>
-      <label for="date_naissance">Date de naissance</label><input id="date_naissance" name="date_naissance" type="date" required style="max-width:240px">
+      <label for="date_naissance">Date de naissance</label><input id="date_naissance" name="date_naissance" type="date" required style="max-width:240px" aria-describedby="alerte-date">
+      <p id="alerte-date" class="message" role="alert" hidden></p>
       <p class="numero attente" id="numero" role="status" aria-live="polite">Votre numéro de dossier s’affichera ici.</p>
       <button type="submit" id="btn" disabled>Télécharger mon dossier PDF</button>
       <p id="message" class="message" role="status" aria-live="polite"></p>
@@ -107,6 +108,7 @@ table.pieces { width:100%; border-collapse:collapse; font-size:14.5px; margin-to
     <h2>Vérification de l’installation (AFFP)</h2>
     <pre id="v-rapport">Vérification en cours…</pre>
   </section>
+  <p class="aide" id="version" style="text-align:center; margin-top:28px">Version du 19/09/2026 à 14 h 28</p>
 </div>
 
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -134,6 +136,8 @@ const CONFIG = {
   annee: 2026,
   lettreDossier: 'C',       // première lettre du numéro de dossier (C = Cattey) ; numéro du type C26_417 : lettre, année sur deux chiffres, trois chiffres
   destinataire: 'bourse.affp@femmespilotes.fr',
+  ageMinimum: 18,           // il faut avoir cet âge dans l’année du concours (règlement, article 5-1 : 18 ans révolus à la date du dépôt) : née en 2008 ou avant pour 2026
+  ageMaximum: 80,           // au-delà, la date saisie est tenue pour une erreur de frappe
   periodeDepot: '',         // ex. 'Dossiers acceptés du 30 septembre au 11 novembre 2026, date du mail faisant foi.' (vide : rien n’est affiché)
   fichierDossier: 'fichiers/dossier-candidature-cattey-2026.pdf',     // les PDF sont dans le dossier « fichiers », posé À CÔTÉ de cette page, sous ces noms exacts
   fichierReglement: 'fichiers/reglement-bourse-cattey-2026.pdf'
@@ -153,7 +157,8 @@ function numeroDossier(d, annee) {
 const $ = s => document.querySelector(s);
 const partie = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const nomFichier = (d, numero) => [numero, partie(d.nom).toUpperCase(), partie(d.prenoms)].filter(Boolean).join('-') + '.pdf';   // C26_417-MARTIN-Zoe.pdf
-const objetMail = (d, numero) => 'AFFP – Candidature Bourse professionnelle Colette Cattey ' + (d.nom || '').toUpperCase() + ' – N° ' + numero;
+// Objet du courriel, simplifié (19/09/2026) : BCPro26-<numéro de dossier>, NOM Prénom ; la même forme est écrite à l’étape 4 du dossier PDF (generer-docx.js)
+const objetMail = (d, numero) => 'BCPro' + String(CONFIG.annee).slice(-2) + '-' + numero + ', ' + ((d.nom || '').toUpperCase() + ' ' + (d.prenoms || '').trim().split(/\s+/)[0]).trim();
 const identite = () => ({ nom: $('#nom').value.trim(), prenoms: $('#prenoms').value.trim(), date_naissance: $('#date_naissance').value });
 const message = (texte, genre) => { const m = $('#message'); m.textContent = texte; m.className = 'message ' + (genre || ''); };
 
@@ -180,8 +185,21 @@ const chargement = fetch(CONFIG.fichierDossier, { cache: 'no-cache' })
     document.head.appendChild(j);
   }));
 
+/* Date de naissance (demande du 19/09/2026) : pas de numéro ni de dossier pour une date impossible. Bloquant : née après (année − 18), donc pas 18 ans dans
+   l’année du concours ; née il y a plus de 80 ans, donc erreur de frappe. Simple rappel, non bloquant : 18 ans dans l’année, mais pas encore aujourd’hui. */
+function controleDate(iso) {
+  const m = /^(\d{4,6})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return null;
+  const an = +m[1], anMax = CONFIG.annee - CONFIG.ageMinimum, anMin = CONFIG.annee - CONFIG.ageMaximum;
+  if (an > anMax) return { bloque: true, texte: 'Date de naissance : il faut avoir ' + CONFIG.ageMinimum + ' ans en ' + CONFIG.annee + ' pour candidater, c’est-à-dire être née en ' + anMax + ' ou avant. Vérifiez la date saisie.' };
+  if (an < anMin) return { bloque: true, texte: 'Date de naissance : l’année ' + an + ' semble être une erreur de frappe. Vérifiez la date saisie.' };
+  const auj = new Date(), anniversaire = new Date(an + CONFIG.ageMinimum, +m[2] - 1, +m[3]);
+  if (anniversaire > auj) return { bloque: false, texte: 'À noter : vous devrez avoir ' + CONFIG.ageMinimum + ' ans révolus le jour où vous enverrez votre candidature (règlement, article 5-1).' };
+  return null;
+}
 function maj() {
-  const numero = numeroDossier(identite(), CONFIG.annee), zone = $('#numero');
+  const c = controleDate($('#date_naissance').value), alerte = $('#alerte-date');
+  alerte.hidden = !c; alerte.textContent = c ? c.texte : ''; alerte.className = 'message' + (c && c.bloque ? ' erreur' : '');
+  const numero = c && c.bloque ? '' : numeroDossier(identite(), CONFIG.annee), zone = $('#numero');
   zone.className = 'numero' + (numero ? '' : ' attente');
   zone.innerHTML = numero ? 'Votre numéro de dossier : <strong>' + numero + '</strong>' : 'Votre numéro de dossier s’affichera ici.';
   $('#btn').disabled = !numero || horsLigne;
@@ -275,6 +293,7 @@ async function verifier() {
 if (location.hash === '#verification') verifier();
 window.addEventListener('hashchange', () => { if (location.hash === '#verification') verifier(); });
 $('#v-rapport').addEventListener('click', verifier);
+$('#date_naissance').min = (CONFIG.annee - CONFIG.ageMaximum) + '-01-01'; $('#date_naissance').max = (CONFIG.annee - CONFIG.ageMinimum) + '-12-31';   // le calendrier du navigateur se limite de lui-même à ces années
 maj();
 })();
 </script>
