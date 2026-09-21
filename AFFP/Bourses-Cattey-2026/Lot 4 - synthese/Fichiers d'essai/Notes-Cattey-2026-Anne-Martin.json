@@ -1,0 +1,64 @@
+{
+  "type": "notes-jury-cattey",
+  "version": 1,
+  "annee": 2026,
+  "membre": "Anne Martin",
+  "exporte_le": "2026-09-21T20:03:42.506Z",
+  "criteres": [
+    {
+      "id": "coherence",
+      "label": "Cohérence du projet professionnel et/ou personnel"
+    },
+    {
+      "id": "motivation",
+      "label": "Motivation et implication dans le milieu associatif aéronautique"
+    },
+    {
+      "id": "personnalite",
+      "label": "Personnalité de la candidate"
+    },
+    {
+      "id": "merite",
+      "label": "Mérite selon le contexte financier, social et familial"
+    }
+  ],
+  "note_max": 5,
+  "notes": {
+    "C26_104": {
+      "coherence": 4,
+      "maj": "2026-09-21T20:03:40.234Z",
+      "motivation": 4,
+      "personnalite": 3,
+      "merite": 5,
+      "avis": "Favorable",
+      "commentaire": "Commentaire de Anne Martin sur C26_104."
+    },
+    "C26_343": {
+      "coherence": 5,
+      "maj": "2026-09-21T20:03:40.954Z",
+      "motivation": 5,
+      "personnalite": 5,
+      "merite": 4,
+      "avis": "Favorable",
+      "commentaire": "Commentaire de Anne Martin sur C26_343."
+    },
+    "C26_580": {
+      "coherence": 4,
+      "maj": "2026-09-21T20:03:41.681Z",
+      "motivation": 3,
+      "personnalite": 4,
+      "merite": 3,
+      "avis": "Favorable",
+      "commentaire": "Commentaire de Anne Martin sur C26_580."
+    },
+    "C26_799": {
+      "coherence": 2,
+      "maj": "2026-09-21T20:03:42.402Z",
+      "motivation": 3,
+      "personnalite": 3,
+      "merite": 2,
+      "avis": "Défavorable",
+      "commentaire": "Commentaire de Anne Martin sur C26_799."
+    }
+  }
+}

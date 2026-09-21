@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jury Bourse Cattey – notation</title>
+<style>
+:root {
+  --fond:#f5f5f7; --carte:#ffffff; --texte:#1d1d1f; --secondaire:#6e6e73; --tertiaire:#aeaeb2; --hair:rgba(0,0,0,.08);
+  --bleu:#0071e3; --bleu-fonce:#0060c0; --bleu-fond:rgba(0,113,227,.08);
+  --vert:#1f7a45; --vert-fond:#e6f4ec; --rouge:#c0392b; --rouge-fond:#fdecea; --orange:#9a5b00; --orange-fond:#fff2df;
+  --rayon:16px; --ombre:0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.05);
+}
+* { box-sizing:border-box }
+html { color-scheme:light }
+body { margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--texte); background:var(--fond); -webkit-font-smoothing:antialiased; letter-spacing:-.01em }
+a { color:var(--bleu); text-decoration:none } a:hover { text-decoration:underline }
+.page { max-width:1280px; margin:0 auto; padding:40px 32px 96px }
+header { margin-bottom:8px }
+header .assoc { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--secondaire) }
+header h1 { margin:6px 0 8px; font-size:34px; line-height:1.15; font-weight:700; letter-spacing:-.025em }
+header p { margin:0; color:var(--secondaire); font-size:15px; max-width:760px }
+.encadre { background:var(--carte); border-radius:var(--rayon); box-shadow:var(--ombre); padding:26px 30px; margin:24px 0 }
+.encadre h2 { font-size:19px; font-weight:600; letter-spacing:-.015em; margin:0 0 16px }
+.ligne-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+button, .bouton { font:inherit; font-size:14px; font-weight:500; letter-spacing:-.01em; padding:9px 18px; border-radius:980px; border:none; background:var(--bleu); color:#fff; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; line-height:1.25; transition:background .15s, transform .05s }
+button:hover, .bouton:hover { background:var(--bleu-fonce); text-decoration:none }
+button:active, .bouton:active { transform:scale(.98) }
+button.secondaire, .bouton.secondaire { background:var(--bleu-fond); color:var(--bleu) }
+button.secondaire:hover, .bouton.secondaire:hover { background:rgba(0,113,227,.14) }
+button.discret { background:transparent; color:var(--secondaire); padding:9px 10px }
+button.discret:hover { background:rgba(0,0,0,.05); color:var(--texte) }
+button.petit, .bouton.petit { padding:6px 12px; font-size:13px }
+button:disabled { opacity:.4; cursor:default; transform:none }
+input[type=file] { display:none }
+#message { margin:14px 0 0; min-height:1.3em; font-size:14px; color:var(--secondaire) }
+#message.ok { color:var(--vert) } #message.erreur { color:var(--rouge) }
+.zone-depot { border:1.5px dashed rgba(0,0,0,.14); border-radius:12px; padding:22px; text-align:center; color:var(--secondaire); font-size:14px; margin-top:16px; transition:border-color .15s, background .15s }
+.zone-depot.survol { border-color:var(--bleu); background:var(--bleu-fond) }
+.defiler { overflow-x:auto; margin:0 -30px; padding:0 30px }
+table.liste { width:100%; border-collapse:collapse; font-size:14px; table-layout:fixed; min-width:760px }
+table.liste td { overflow:visible }
+table.liste th { text-align:left; font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--secondaire); padding:10px 12px; border-bottom:1px solid var(--hair); cursor:pointer; white-space:nowrap; user-select:none }
+table.liste th:hover { color:var(--texte) }
+table.liste td { padding:13px 12px; border-bottom:1px solid var(--hair); vertical-align:middle }
+table.liste tr:last-child td { border-bottom:none }
+table.liste tbody tr:hover td { background:rgba(0,0,0,.025) }
+table.liste td.numero { font-variant-numeric:tabular-nums; color:var(--secondaire); font-size:13px; white-space:nowrap }
+table.liste .candidate { font-weight:600; letter-spacing:-.01em; white-space:nowrap }
+table.liste .sous { color:var(--secondaire); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+table.liste .badges { display:flex; flex-direction:column; align-items:flex-start; gap:4px }
+table.liste .formation { white-space:normal; overflow-wrap:anywhere; line-height:1.35; font-size:13.5px }
+table.liste td:last-child { text-align:right; overflow:visible }
+table.liste .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+table.liste td.date { white-space:nowrap; color:var(--secondaire); font-size:13px }
+table.liste tr.ligne-dossier { cursor:pointer }
+.badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:980px; font-size:12px; font-weight:600; letter-spacing:0; white-space:nowrap; background:rgba(0,0,0,.06); color:var(--secondaire) }
+.badge.ok { background:var(--vert-fond); color:var(--vert) } .badge.manque { background:var(--rouge-fond); color:var(--rouge) } .badge.apart { background:var(--orange-fond); color:var(--orange) }
+/* fiche */
+.fiche { background:var(--carte); border-radius:var(--rayon); box-shadow:var(--ombre); padding:30px 34px 36px; margin:24px 0 }
+.fiche .entete-fiche { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin-bottom:6px }
+.fiche .entete-fiche h2 { font-size:28px; font-weight:700; letter-spacing:-.025em; margin:0 }
+.fiche .meta { color:var(--secondaire); font-size:13px; line-height:1.55; margin:0 0 8px }
+.fiche section { margin-top:30px }
+.fiche h3 { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--secondaire); margin:0 0 10px 2px; break-after:avoid }
+.groupe { border:1px solid var(--hair); border-radius:12px; overflow:hidden; background:var(--carte) }
+.rangee { display:grid; grid-template-columns:minmax(260px, 32%) minmax(0,1fr); gap:6px 24px; padding:11px 18px; border-bottom:1px solid var(--hair); align-items:start; break-inside:avoid }
+.rangee:last-child { border-bottom:none }
+.rangee.bloc { grid-template-columns:minmax(0,1fr) }
+@media screen and (max-width:700px) { .rangee { grid-template-columns:minmax(0,1fr); gap:2px } .fiche, .encadre { padding:20px } .defiler { margin:0 -20px; padding:0 20px } .page { padding:28px 16px 64px } }
+.etiquette { color:var(--secondaire); font-size:13.5px; line-height:1.45; padding-top:1px }
+.valeur { white-space:pre-wrap; overflow-wrap:anywhere; font-size:15px; line-height:1.5; min-height:1.4em }
+.valeur.vide { color:var(--tertiaire) }
+table.tableau { width:100%; border-collapse:collapse; font-size:14px; margin-top:6px }
+table.tableau th { text-align:left; font-size:11.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--secondaire); padding:6px 10px; border-bottom:1px solid var(--hair) }
+table.tableau td { padding:8px 10px; border-bottom:1px solid var(--hair); vertical-align:top }
+table.tableau tr:last-child td { border-bottom:none }
+.pieces { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+@media screen and (max-width:760px) { .pieces { grid-template-columns:1fr } }
+.piece { border:1px solid var(--hair); border-radius:12px; padding:14px 16px; break-inside:avoid; background:var(--carte) }
+.piece.manque { border-color:rgba(192,57,43,.3); background:var(--rouge-fond) }
+.piece .titre-piece { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; font-size:14px; line-height:1.4 }
+.piece .titre-piece strong { font-weight:600; letter-spacing:-.01em }
+.piece ul { list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:8px }
+.piece li { display:flex; align-items:center; gap:10px; font-size:13.5px }
+.piece li img { width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--hair); flex:none; background:#fff }
+.piece li .nom { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.piece li .taille { color:var(--secondaire); white-space:nowrap; font-variant-numeric:tabular-nums }
+.piece li a { font-size:13px; font-weight:500; white-space:nowrap }
+.piece li.a-part { background:var(--orange-fond); border-radius:8px; padding:4px 8px }
+.case-pointage { display:flex; align-items:center; gap:8px; font-size:13.5px; margin-top:12px; color:var(--bleu); cursor:pointer; font-weight:500 }
+.case-pointage input { width:16px; height:16px; accent-color:var(--bleu); margin:0 }
+.pieces-note { color:var(--secondaire); font-size:13px; margin:-2px 0 12px 2px }
+dialog { border:none; border-radius:18px; padding:28px 32px; max-width:640px; width:calc(100% - 32px); box-shadow:0 24px 70px rgba(0,0,0,.28); color:var(--texte); font-size:14.5px; line-height:1.5 }
+dialog::backdrop { background:rgba(0,0,0,.35); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px) }
+dialog h2 { margin:0 0 10px; font-size:22px; font-weight:700; letter-spacing:-.02em }
+dialog p { margin:8px 0 }
+.cases { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; margin:4px 0 10px }
+@media screen and (max-width:640px) { .cases { grid-template-columns:1fr } }
+.cases label { display:flex; align-items:flex-start; gap:8px; font-size:13.5px; cursor:pointer; margin:0 }
+.cases input { margin-top:3px; accent-color:var(--bleu) }
+/* jury */
+.champ-texte { display:flex; flex-direction:column; gap:4px; font-size:13.5px; font-weight:500 }
+.champ-texte input { font:inherit; font-size:15px; padding:8px 12px; border:1px solid rgba(0,0,0,.16); border-radius:10px; min-width:240px }
+.champ-texte input:focus { outline:none; border-color:var(--bleu); box-shadow:0 0 0 3.5px rgba(0,113,227,.18) }
+.notation { border:1px solid var(--hair); border-radius:14px; padding:20px 24px; margin-top:26px; background:#fbfbfd }
+.notation h3 { font-size:17px; font-weight:600; letter-spacing:-.015em; text-transform:none; color:var(--texte); margin:0 0 4px }
+.notation .sous { color:var(--secondaire); font-size:13.5px; margin:0 0 12px }
+.critere { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 16px; align-items:center; padding:12px 0; border-bottom:1px solid var(--hair) }
+.critere .label { font-size:14.5px }
+.critere .label small { display:block; color:var(--secondaire); font-size:12.5px }
+@media screen and (max-width:640px) { .critere { grid-template-columns:1fr } }
+.segments { display:inline-flex; background:rgba(0,0,0,.06); border-radius:10px; padding:3px; gap:2px }
+.segments button { background:transparent; color:var(--texte); border-radius:8px; padding:6px 13px; font-weight:500; font-size:14px; min-width:36px; justify-content:center }
+.segments button:hover { background:rgba(255,255,255,.7) }
+.segments button.actif { background:#fff; color:var(--bleu); box-shadow:0 1px 3px rgba(0,0,0,.14); font-weight:600 }
+.notation textarea, .notation select { font:inherit; font-size:15px; padding:9px 12px; border:1px solid rgba(0,0,0,.16); border-radius:10px; background:#fff; width:100%; color:inherit }
+.notation textarea { min-height:110px; resize:vertical; line-height:1.5 }
+.notation textarea:focus, .notation select:focus { outline:none; border-color:var(--bleu); box-shadow:0 0 0 3.5px rgba(0,113,227,.18) }
+.notation .total { font-size:22px; font-weight:700; letter-spacing:-.02em }
+.notation .total small { font-size:13px; font-weight:500; color:var(--secondaire) }
+.etat-note { font-size:12.5px; color:var(--secondaire) }
+.bas-notation { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:16px }
+.version { text-align:center; color:var(--secondaire); font-size:12.5px; margin:28px 0 0 }
+.nav-fiche { display:flex; gap:8px; flex-wrap:wrap }
+@media print {
+  body { background:#fff; font-size:10.5pt }
+  .page { max-width:none; padding:0 }
+  .non-imprimable, header, #liste-bloc, .ligne-actions, button, .bouton, .zone-depot, #message { display:none !important }
+  .fiche, .encadre, .groupe, .piece, .notation { box-shadow:none; border-color:#ccc }
+  .fiche, .encadre { padding:0; margin:0 }
+  .segments button { display:inline-flex !important; border:1px solid #ccc } .segments button.actif { background:#000; color:#fff }
+  .piece li a { display:none }
+  @page { margin:15mm }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="assoc">AFFP · Association Française des Femmes Pilotes</div>
+    <h1>Jury · Bourse professionnelle Colette Cattey</h1>
+    <p>Lecture des dossiers anonymisés et notation selon l’article 7-2 du règlement. Tout se passe sur votre ordinateur : vos notes sont conservées dans ce navigateur et ne partent que dans le fichier que vous exportez.</p>
+  </header>
+
+  <section class="encadre non-imprimable">
+    <h2>Mon espace jury</h2>
+    <div class="ligne-actions">
+      <label class="champ-texte">Votre nom (il figurera dans vos notes)<input type="text" id="membre" placeholder="Prénom Nom" autocomplete="name"></label>
+    </div>
+    <div class="ligne-actions" style="margin-top:14px">
+      <label class="bouton" for="fichier-jury">Ouvrir le fichier du jury (.json)</label>
+      <input type="file" id="fichier-jury" accept=".json,application/json">
+      <button type="button" class="secondaire" id="btn-notes" disabled>Exporter mes notes</button>
+      <button type="button" class="discret" id="btn-effacer-notes">Effacer mes notes</button>
+    </div>
+    <div class="zone-depot" id="zone-depot">ou glissez-déposez ici le fichier Jury-Cattey-2026.json reçu de l’AFFP</div>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="encadre non-imprimable" id="liste-bloc" hidden>
+    <h2 id="nb-dossiers"></h2>
+    <div class="defiler">
+      <table class="liste" id="liste">
+        <colgroup><col style="width:13%"><col style="width:7%"><col style="width:16%"><col style="width:25%"><col style="width:10%"><col style="width:9%"><col style="width:13%"><col style="width:7%"></colgroup>
+        <thead><tr>
+          <th data-tri="code">Code</th><th data-tri="age" class="num">Âge</th><th data-tri="situation">Situation</th><th data-tri="formation_sollicitee">Formation</th>
+          <th data-tri="cout" class="num">Coût (€)</th><th data-tri="heures_vol_avion" class="num">Heures</th><th data-tri="_note">Ma note</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="fiche" hidden></div>
+
+  <p class="version non-imprimable">Outil du jury · version du 20/09/2026 à 17 h 30</p>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+const $ = (sel, racine) => (racine || document).querySelector(sel);
+const CLE = 'affp-cattey-jury-notes';
+const AVIS = ['Favorable', 'Réservé', 'Défavorable'];
+let JURY = null;              // fichier du jury chargé
+let DOSSIERS = [];            // JURY.dossiers
+let tri = { cle: 'code', sens: 1 };
+let courant = null;           // dossier affiché
+
+function el(tag, attrs, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of enfants) if (c != null) e.append(c);
+  return e;
+}
+function message(texte, type, cible) { const m = $(cible || '#message'); m.textContent = texte; m.className = type || ''; }
+function formatDate(iso) { try { return iso ? new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : ''; } catch (e) { return iso || ''; } }
+function formatDateCourte(v) { const p = String(v || '').split('-'); return p.length === 3 && p[0].length === 4 ? p[2] + '/' + p[1] + '/' + p[0] : (v || ''); }
+function formatNombre(v) { const n = Number(String(v || '').replace(',', '.')); return v === '' || v == null || isNaN(n) ? (v || '') : n.toLocaleString('fr-FR'); }
+function formatTaille(o) { return o < 1048576 ? Math.max(1, Math.round(o / 1024)) + ' Ko' : (o / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
+function base64EnBlob(b64, type) { const bin = atob(b64 || ''); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type || 'application/octet-stream' }); }
+function telechargerTexte(nom, contenu, type) {
+  const url = URL.createObjectURL(new Blob([contenu], { type: type }));
+  const a = el('a', { href: url, download: nom }); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+
+/* ---------- Mes notes (conservées dans ce navigateur) ---------- */
+function lireNotes() { try { const n = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; n.notes = n.notes || {}; return n; } catch (e) { return { notes: {} }; } }
+function ecrireNotes(n) { try { localStorage.setItem(CLE, JSON.stringify(n)); } catch (e) { /* non conservé */ } }
+function noteDe(code) { return lireNotes().notes[code] || {}; }
+function enregistrerNote(code, champ, valeur) {
+  const n = lireNotes();
+  n.notes[code] = n.notes[code] || {};
+  n.notes[code][champ] = valeur;
+  n.notes[code].maj = new Date().toISOString();
+  ecrireNotes(n);
+}
+function criteres() { return (JURY && JURY.criteres) || []; }
+function noteMax() { return (JURY && JURY.note_max) || 5; }
+function totalDe(note) {
+  const cs = criteres();
+  const valeurs = cs.map(c => note[c.id]).filter(v => typeof v === 'number');
+  if (valeurs.length !== cs.length || !cs.length) return null;
+  return valeurs.reduce((t, v) => t + v, 0);
+}
+function totalSur20(total) { const max = criteres().length * noteMax(); return max ? Math.round(total / max * 20 * 10) / 10 : null; }
+function majBoutonsNotes() { const n = lireNotes(); $('#btn-notes').disabled = !Object.keys(n.notes).length; }
+
+/* ---------- Chargement du fichier du jury ---------- */
+function lireFichierJSON(fichier) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { try { res(JSON.parse(r.result)); } catch (e) { rej(e); } }; r.onerror = () => rej(r.error); r.readAsText(fichier, 'utf-8'); });
+}
+async function chargerJury(f) {
+  let json;
+  try { json = await lireFichierJSON(f); } catch (e) { message('Impossible de lire ' + f.name, 'erreur'); return; }
+  if (!json || json.type !== 'jury-bourse-cattey' || !Array.isArray(json.dossiers)) { message(f.name + ' n’est pas un fichier du jury. Il faut le fichier .json produit par « Exporter pour le jury » dans lecture-dossiers-affp.html.', 'erreur'); return; }
+  JURY = json; DOSSIERS = json.dossiers; courant = null; $('#fiche').hidden = true;
+  rendreListe();
+  message(DOSSIERS.length + ' dossier(s) anonymisé(s) chargé(s), export du ' + formatDate(json.exporte_le) + '.', 'ok');
+}
+
+/* ---------- Liste ---------- */
+function cleTri(x, cle) {
+  if (cle === '_note') { const t = totalDe(noteDe(x.code)); return t === null ? -1 : t; }
+  const v = (x.dossier || {})[cle];
+  if (['age', 'cout', 'heures_vol_avion'].includes(cle)) return Number(v) || 0;
+  return String(v || '').toLowerCase();
+}
+function badgeNote(code) {
+  const note = noteDe(code), t = totalDe(note);
+  if (t !== null) return el('span', { class: 'badge ok' }, totalSur20(t).toLocaleString('fr-FR') + ' / 20' + (note.avis ? ' · ' + note.avis : ''));
+  const faits = criteres().filter(c => typeof note[c.id] === 'number').length;
+  return el('span', { class: 'badge' + (faits ? ' apart' : '') }, faits ? faits + ' / ' + criteres().length + ' critères' : 'À noter');
+}
+function rendreListe() {
+  const bloc = $('#liste-bloc');
+  bloc.hidden = !DOSSIERS.length;
+  const notees = DOSSIERS.filter(x => totalDe(noteDe(x.code)) !== null).length;
+  $('#nb-dossiers').textContent = DOSSIERS.length + (DOSSIERS.length > 1 ? ' dossiers' : ' dossier') + ' · ' + notees + ' noté' + (notees > 1 ? 's' : '');
+  const tbody = $('#liste tbody');
+  tbody.innerHTML = '';
+  DOSSIERS.slice().sort((a, b) => { const x = cleTri(a, tri.cle), y = cleTri(b, tri.cle); return (x < y ? -1 : x > y ? 1 : 0) * tri.sens; }).forEach(x => {
+    const d = x.dossier || {};
+    const voir = el('button', { type: 'button', class: 'secondaire petit' }, 'Voir');
+    voir.addEventListener('click', ev => { ev.stopPropagation(); afficherFiche(x); });
+    const tr = el('tr', { class: 'ligne-dossier', title: 'Ouvrir le dossier' },
+      el('td', { class: 'numero' }, x.code), el('td', { class: 'num' }, d.age || ''), el('td', {}, d.situation || ''),
+      el('td', {}, el('div', { class: 'formation' }, d.formation_sollicitee || '')),
+      el('td', { class: 'num' }, formatNombre(d.cout)), el('td', { class: 'num' }, formatNombre(d.heures_vol_avion)),
+      el('td', {}, badgeNote(x.code)), el('td', {}, voir));
+    tr.addEventListener('click', () => afficherFiche(x));
+    tbody.appendChild(tr);
+  });
+  majBoutonsNotes();
+}
+
+/* ---------- Fiche et notation ---------- */
+function valeurTexte(champ, v) {
+  if (champ.type === 'table') return (Array.isArray(v) ? v : []).map(r => (champ.colonnes || []).map(c => (r && r[c.id]) || '').join(' – ')).join('\n');
+  if (champ.type === 'checkbox') return v ? 'oui' : 'non';
+  if (champ.type === 'date') return formatDateCourte(v);
+  return v == null ? '' : String(v);
+}
+function afficherFiche(x) {
+  courant = x;
+  const d = x.dossier || {}, structure = x.structure || { sections: [], pieces: [] }, pieces = x.pieces || {};
+  const fiche = $('#fiche');
+  fiche.innerHTML = '';
+  const conteneur = el('div', { class: 'fiche' });
+  const ordre = DOSSIERS.slice().sort((a, b) => a.code.localeCompare(b.code));
+  const idx = ordre.findIndex(y => y.code === x.code);
+  const precedent = el('button', { type: 'button', class: 'secondaire petit' }, '‹ Précédent');
+  precedent.disabled = idx <= 0; precedent.addEventListener('click', () => afficherFiche(ordre[idx - 1]));
+  const suivant = el('button', { type: 'button', class: 'secondaire petit' }, 'Suivant ›');
+  suivant.disabled = idx >= ordre.length - 1; suivant.addEventListener('click', () => afficherFiche(ordre[idx + 1]));
+  const noter = el('button', { type: 'button', class: 'petit' }, 'Aller à la notation');
+  noter.addEventListener('click', () => $('#notation').scrollIntoView({ behavior: 'smooth' }));
+  const fermer = el('button', { type: 'button', class: 'secondaire petit' }, 'Retour à la liste');
+  fermer.addEventListener('click', () => { fiche.hidden = true; courant = null; $('#liste-bloc').scrollIntoView({ behavior: 'smooth' }); });
+  conteneur.appendChild(el('div', { class: 'entete-fiche' }, el('h2', {}, 'Dossier ' + x.code), el('div', { class: 'nav-fiche non-imprimable' }, precedent, suivant, noter, fermer)));
+  conteneur.appendChild(el('p', { class: 'meta' }, (d.age ? d.age + ' ans · ' : '') + (d.situation || '') + (d.formation_sollicitee ? ' · ' + d.formation_sollicitee : '') + ' · dossier ' + (idx + 1) + ' sur ' + ordre.length));
+
+  structure.sections.forEach((s, i) => {
+    const sec = el('section', {});
+    sec.appendChild(el('h3', {}, (i + 1) + '. ' + s.titre));
+    const groupe = el('div', { class: 'groupe' });
+    (s.champs || []).forEach(c => {
+      const v = d[c.id];
+      const rangee = el('div', { class: 'rangee' + (c.type === 'table' ? ' bloc' : '') });
+      rangee.appendChild(el('div', { class: 'etiquette' }, c.label));
+      if (c.type === 'table') {
+        const lignes = Array.isArray(v) ? v : [];
+        if (!lignes.length) rangee.appendChild(el('div', { class: 'valeur vide' }, '—'));
+        else {
+          const table = el('table', { class: 'tableau' });
+          table.appendChild(el('thead', {}, el('tr', {}, ...(c.colonnes || []).map(col => el('th', {}, col.label)))));
+          table.appendChild(el('tbody', {}, ...lignes.map(r => el('tr', {}, ...(c.colonnes || []).map(col => el('td', {}, (r && r[col.id]) || ''))))));
+          rangee.appendChild(table);
+        }
+      } else { const t = valeurTexte(c, v); rangee.appendChild(el('div', { class: 'valeur' + (t ? '' : ' vide') }, t || '—')); }
+      groupe.appendChild(rangee);
+    });
+    sec.appendChild(groupe);
+    conteneur.appendChild(sec);
+  });
+
+  if (structure.pieces && structure.pieces.length) {
+    const secP = el('section', {});
+    secP.appendChild(el('h3', {}, (structure.sections.length + 1) + '. Pièces transmises au jury'));
+    const grille = el('div', { class: 'pieces' });
+    structure.pieces.forEach(p => {
+      const liste = Array.isArray(pieces[p.id]) ? pieces[p.id] : [];
+      const div = el('div', { class: 'piece' });
+      div.appendChild(el('div', { class: 'titre-piece' }, el('strong', {}, p.label), el('span', { class: 'badge ' + (liste.length ? 'ok' : '') }, liste.length ? liste.length + ' fichier(s)' : 'Non transmise')));
+      if (liste.length) {
+        const ul = el('ul');
+        liste.forEach(f => {
+          let url = '';
+          try { url = URL.createObjectURL(base64EnBlob(f.contenu, f.type)); } catch (e) { url = ''; }
+          const li = el('li');
+          if (url && /^image\//.test(f.type || '')) li.appendChild(el('img', { src: url, alt: '' }));
+          li.appendChild(el('span', { class: 'nom' }, f.nom || 'fichier'));
+          li.appendChild(el('span', { class: 'taille' }, formatTaille(f.taille || 0)));
+          if (url) li.appendChild(el('a', { href: url, target: '_blank', rel: 'noopener' }, 'Ouvrir'));
+          ul.appendChild(li);
+        });
+        div.appendChild(ul);
+      }
+      grille.appendChild(div);
+    });
+    secP.appendChild(grille);
+    conteneur.appendChild(secP);
+  }
+
+  conteneur.appendChild(panneauNotation(x));
+  fiche.appendChild(conteneur);
+  fiche.hidden = false;
+  fiche.scrollIntoView({ behavior: 'smooth' });
+}
+
+function segments(valeur, max, onChange) {
+  const div = el('div', { class: 'segments', role: 'radiogroup' });
+  for (let i = 0; i <= max; i++) {
+    const b = el('button', { type: 'button', class: valeur === i ? 'actif' : '', 'aria-pressed': valeur === i ? 'true' : 'false' }, String(i));
+    b.addEventListener('click', () => { div.querySelectorAll('button').forEach(x => { x.classList.remove('actif'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('actif'); b.setAttribute('aria-pressed', 'true'); onChange(i); });
+    div.appendChild(b);
+  }
+  return div;
+}
+function panneauNotation(x) {
+  const note = noteDe(x.code);
+  const bloc = el('div', { class: 'notation', id: 'notation' });
+  bloc.appendChild(el('h3', {}, 'Ma notation du dossier ' + x.code));
+  bloc.appendChild(el('p', { class: 'sous' }, 'Critères de l’article 7-2 du règlement, de 0 (insuffisant) à ' + noteMax() + ' (excellent). Enregistrement automatique dans ce navigateur.'));
+  const total = el('div', { class: 'total' });
+  const etat = el('span', { class: 'etat-note' });
+  const majTotal = () => {
+    const n = noteDe(x.code), t = totalDe(n);
+    total.innerHTML = '';
+    if (t === null) { total.append('— ', el('small', {}, 'notez les ' + criteres().length + ' critères')); }
+    else { total.append(totalSur20(t).toLocaleString('fr-FR') + ' / 20 ', el('small', {}, '(' + t + ' sur ' + criteres().length * noteMax() + ')')); }
+    etat.textContent = n.maj ? 'Enregistré le ' + formatDate(n.maj) : '';
+    rendreListe();
+  };
+  criteres().forEach(c => {
+    const ligne = el('div', { class: 'critere' });
+    ligne.appendChild(el('div', { class: 'label' }, c.label));
+    ligne.appendChild(segments(typeof note[c.id] === 'number' ? note[c.id] : -1, noteMax(), v => { enregistrerNote(x.code, c.id, v); majTotal(); }));
+    bloc.appendChild(ligne);
+  });
+  const avis = el('select', {});
+  avis.appendChild(el('option', { value: '' }, '— Avis global —'));
+  AVIS.forEach(a => avis.appendChild(el('option', { value: a }, a)));
+  avis.value = note.avis || '';
+  avis.addEventListener('change', () => { enregistrerNote(x.code, 'avis', avis.value); majTotal(); });
+  const ligneAvis = el('div', { class: 'critere' }, el('div', { class: 'label' }, 'Avis global'), avis);
+  bloc.appendChild(ligneAvis);
+  const commentaire = el('textarea', { placeholder: 'Commentaire pour le jury : points forts, réserves, questions à poser…' });
+  commentaire.value = note.commentaire || '';
+  let minuterie;
+  commentaire.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(() => { enregistrerNote(x.code, 'commentaire', commentaire.value.trim()); majTotal(); }, 400); });
+  bloc.appendChild(el('div', { style: 'margin-top:14px' }, el('div', { class: 'etiquette', style: 'margin-bottom:6px' }, 'Commentaire'), commentaire));
+  const ordre = DOSSIERS.slice().sort((a, b) => a.code.localeCompare(b.code));
+  const idx = ordre.findIndex(y => y.code === x.code);
+  const suivant = el('button', { type: 'button' }, idx < ordre.length - 1 ? 'Dossier suivant ›' : 'Retour à la liste');
+  suivant.addEventListener('click', () => { if (idx < ordre.length - 1) afficherFiche(ordre[idx + 1]); else { $('#fiche').hidden = true; $('#liste-bloc').scrollIntoView({ behavior: 'smooth' }); } });
+  bloc.appendChild(el('div', { class: 'bas-notation' }, el('div', {}, total, ' ', etat), el('div', { class: 'non-imprimable' }, suivant)));
+  majTotal();
+  return bloc;
+}
+
+/* ---------- Export de mes notes ---------- */
+function exporterNotes() {
+  const n = lireNotes();
+  const membre = ($('#membre').value || '').trim();
+  if (!membre) { message('Indiquez votre nom avant d’exporter vos notes.', 'erreur'); $('#membre').focus(); return; }
+  const annee = (JURY && JURY.annee) || new Date().getFullYear();
+  const env = { type: 'notes-jury-cattey', version: 1, annee: annee, membre: membre, exporte_le: new Date().toISOString(), criteres: criteres(), note_max: noteMax(), notes: n.notes };
+  const nom = 'Notes-Cattey-' + annee + '-' + slug(membre) + '.json';
+  telechargerTexte(nom, JSON.stringify(env, null, 2), 'application/json');
+  const total = Object.keys(n.notes).length, completes = Object.values(n.notes).filter(x => totalDe(x) !== null).length;
+  message('Notes exportées dans ' + nom + ' : ' + completes + ' dossier(s) noté(s) sur ' + total + ' commencé(s). Envoyez ce fichier à la coordinatrice du jury.', 'ok');
+}
+
+/* (La synthèse du jury est un outil à part depuis le 20/09/2026 : synthese-jury-cattey.html, réservé à la personne qui coordonne le jury.) */
+
+/* ---------- Mise en route ---------- */
+(function () { const n = lireNotes(); if (n.membre) $('#membre').value = n.membre; majBoutonsNotes(); })();
+$('#membre').addEventListener('input', () => { const n = lireNotes(); n.membre = $('#membre').value.trim(); ecrireNotes(n); });
+$('#fichier-jury').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) chargerJury(f); });
+const zone = $('#zone-depot');
+['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('survol'); }));
+['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('survol'); }));
+zone.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) chargerJury(f); });
+$('#btn-notes').addEventListener('click', exporterNotes);
+$('#btn-effacer-notes').addEventListener('click', () => {
+  if (!confirm('Effacer toutes vos notes et commentaires conservés dans ce navigateur ? (les fichiers déjà exportés ne sont pas touchés)')) return;
+  const n = lireNotes(); n.notes = {}; ecrireNotes(n);
+  if (courant) afficherFiche(courant); rendreListe();
+  message('Vos notes ont été effacées.', 'ok');
+});
+document.querySelectorAll('#liste th[data-tri]').forEach(th => th.addEventListener('click', () => { const cle = th.dataset.tri; tri = { cle: cle, sens: tri.cle === cle ? -tri.sens : 1 }; rendreListe(); }));
+})();
+</script>
+</body>
+</html>
