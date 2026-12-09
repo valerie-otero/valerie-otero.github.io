@@ -3,13 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page introuvable – oterovalerie.fr</title>
+<title>Page déplacée – oterovalerie.fr</title>
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url=https://www.oterovalerie.fr/">
-<script>location.replace("https://www.oterovalerie.fr/");</script>
-<style>body{font:16px/1.5 -apple-system,system-ui,sans-serif;background:#0b1220;color:#e6edf7;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}a{color:#22d3ee}</style>
+<script>
+// Les anciennes pages de ce site ont déménagé sur www.oterovalerie.fr.
+// GitHub Pages affiche ce fichier pour toute adresse qui n'existe plus :
+// on envoie donc chaque ancienne adresse vers la page correspondante du nouveau site.
+(function () {
+  var site = "https://www.oterovalerie.fr/";
+  // ancien dossier (en minuscules) -> dossier de l'app sur le nouveau site
+  var apps = {
+    "airmultichrono": "airmultichrono",
+    "caproute": "caproute",
+    "lectiotempo": "lectiotempo",
+    "metar-taf-flow": "metartafflow",
+    "pingpongball": "pingpongball",
+    "plexisafe": "plexisafe",
+    "pwgentropy": "pwgentropy",
+    "quantumpass": "pwgentropy",
+    "resonancetheta": "thetaresonance",
+    "skynotes": "skynotes",
+    "todotasks": "todotasks",
+    "voluma": "voluma"
+  };
+  var parts = location.pathname.toLowerCase().split("/").filter(Boolean);
+  var target = site;
+  var app = parts.length ? apps[parts[0]] : null;
+  if (app) {
+    var page = parts[1] || "";
+    target = site + "apps/" + app + "/";
+    if (page.indexOf("priv") !== -1) {
+      target += "confidentialite.html";   // PrivacyPolicy.html, privacy.html, privacy_policy.html…
+    } else if (page.indexOf("readme") !== -1) {
+      target += "guide.html";             // README.html, readme.html, README_FR.html
+    }
+  }
+  window.cibleRedirection = target;
+  location.replace(target);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://www.oterovalerie.fr/"></noscript>
+<style>body{font:16px/1.5 -apple-system,system-ui,sans-serif;background:#0b1220;color:#e6edf7;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:0 20px}a{color:#22d3ee}</style>
 </head>
 <body>
-<p>Page introuvable. <a href="https://www.oterovalerie.fr/">www.oterovalerie.fr</a><br>Page not found. <a href="https://www.oterovalerie.fr/">www.oterovalerie.fr</a></p>
+<p>Cette page a déménagé : <a id="lien" href="https://www.oterovalerie.fr/">www.oterovalerie.fr</a><br>This page has moved: <a id="link" href="https://www.oterovalerie.fr/">www.oterovalerie.fr</a></p>
+<script>
+if (window.cibleRedirection) {
+  document.getElementById("lien").href = window.cibleRedirection;
+  document.getElementById("link").href = window.cibleRedirection;
+}
+</script>
 </body>
 </html>
